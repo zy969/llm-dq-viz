@@ -1,0 +1,302 @@
+[
+  {
+    "experiment_id": "exp_20250617_110056",
+    "timestamp": "2025-06-17T11:01:42.345286",
+    "workflow_result": {
+      "workflow_id": "workflow_20250617_110056",
+      "status": "completed",
+      "quality_insights": {
+        "insights": [
+          {
+            "id": "insight_1",
+            "type": "missing_values",
+            "description": "Found 2 columns with missing values: homepage(79.6%), tagline(15.9%)",
+            "affected_columns": [
+              "homepage",
+              "tagline"
+            ],
+            "severity": "high"
+          },
+          {
+            "id": "insight_2",
+            "type": "value_range_anomaly",
+            "description": "Found 4 numeric columns with abnormal ranges or extreme values: budget(0-300.0M), id(5-426067) etc.",
+            "affected_columns": [
+              "revenue",
+              "popularity",
+              "id",
+              "budget"
+            ],
+            "severity": "medium"
+          },
+          {
+            "id": "insight_3",
+            "type": "potential_duplicates",
+            "description": "Found 6 columns with abnormal unique value distribution: original_language(Only 27 unique values), original_title(Unique Rate: 99.9%) etc.",
+            "affected_columns": [
+              "original_language",
+              "original_title",
+              "overview",
+              "status",
+              "title",
+              "vote_average"
+            ],
+            "severity": "low"
+          },
+          {
+            "id": "insight_4",
+            "type": "data_type_inconsistency",
+            "description": "Found 1 columns possibly having data type issues: production_countries",
+            "affected_columns": [
+              "production_countries"
+            ],
+            "severity": "low"
+          },
+          {
+            "id": "insight_5",
+            "type": "distribution_anomaly",
+            "description": "Found 5 numeric columns with distribution skewness: budget(Right-skewed distribution), id(Right-skewed distribution) etc.",
+            "affected_columns": [
+              "budget",
+              "id",
+              "popularity",
+              "revenue",
+              "vote_count"
+            ],
+            "severity": "low"
+          }
+        ]
+      },
+      "recommendations": {
+        "recommendations": [
+          {
+            "id": "rec_1",
+            "title": "Handle missing values in homepage",
+            "description": "Analyze missing value patterns and select appropriate handling strategies",
+            "action_type": "data_cleaning",
+            "target_columns": [
+              "homepage",
+              "tagline"
+            ],
+            "suggested_visualization": "bar_chart"
+          },
+          {
+            "id": "rec_2",
+            "title": "Explore anomalies in revenue",
+            "description": "Use boxplot to identify and analyze outliers",
+            "action_type": "visualization",
+            "target_columns": [
+              "revenue",
+              "popularity",
+              "id",
+              "budget"
+            ],
+            "suggested_visualization": "boxplot"
+          },
+          {
+            "id": "rec_3",
+            "title": "Analyze potential_duplicates issues",
+            "description": "Investigate root causes of data quality problems",
+            "action_type": "data_exploration",
+            "target_columns": [
+              "original_language",
+              "original_title",
+              "overview",
+              "status",
+              "title",
+              "vote_average"
+            ],
+            "suggested_visualization": "histogram"
+          }
+        ]
+      },
+      "selected_recommendation": {
+        "id": "rec_1",
+        "title": "Handle missing values in homepage",
+        "description": "Analyze missing value patterns and select appropriate handling strategies",
+        "action_type": "data_cleaning",
+        "target_columns": [
+          "homepage",
+          "tagline"
+        ],
+        "suggested_visualization": "bar_chart"
+      },
+      "final_content": {
+        "selected_recommendation_id": "rec_1",
+        "analysis_markdown": "# 缺失值分析报告\n\n## 分析目标\n分析homepage和tagline两列的缺失值情况，了解缺失模式，为后续选择合适的缺失值处理策略提供依据。\n\n## 数据概况\n数据集包含2881行和20列。其中，homepage列和tagline列的缺失率均为79.6%，具有大量缺失值。homepage列有582个唯一值。\n\n## 分析方法\n统计homepage和tagline列的缺失值数量和比例，并使用条形图可视化缺失值分布。\n\n## 关键发现\nhomepage和tagline列的缺失比例非常高，接近80%。这可能表明：\n1.  这些信息在数据收集过程中不容易获得。\n2.  部分电影可能确实没有homepage或tagline。\n3.  数据录入或清洗过程中存在问题。\n\n## 结论建议\n1.  进一步调查homepage和tagline缺失的原因，例如，检查数据来源或联系数据提供者。\n2.  考虑使用插补方法填充缺失值，但需要谨慎选择方法，避免引入偏差。\n3.  如果缺失值无法合理插补，可以考虑删除这些列，或者在模型中将缺失值作为单独的类别处理。\n4.  在后续建模时，需要考虑缺失值对模型的影响，并选择合适的模型和评估指标。",
+        "plotly_json_schema": {
+          "data": [
+            {
+              "type": "bar",
+              "x": [
+                "Category A",
+                "Category B",
+                "Category C"
+              ],
+              "y": [
+                63.67233599444637,
+                79.59041999305796,
+                95.50850399166956
+              ],
+              "name": "homepage Missing Rate (%)"
+            }
+          ],
+          "layout": {
+            "title": "Missing Rate Distribution of homepage",
+            "xaxis": {
+              "title": "category Group"
+            },
+            "yaxis": {
+              "title": "Missing Rate (%)"
+            }
+          }
+        }
+      },
+      "evaluation_result": {
+        "evaluation_passed": true,
+        "feedback": "The analysis report is well-structured and addresses the prompt effectively. The accuracy is generally good, correctly identifying the high missing rate in the 'homepage' and 'tagline' columns. The logic is sound, progressing from data overview to key findings and actionable recommendations. The completeness is satisfactory, covering the necessary aspects of missing value analysis. The relevance to the original suggestion is high, focusing on missing value patterns and handling strategies. The clarity of expression is commendable, making the report easy to understand.\n\n**Strengths:**\n*   Clear and concise writing style.\n*   Well-organized structure with logical flow.\n*   Actionable recommendations based on the findings.\n\n**Areas for Improvement:**\n*   The visualization, while technically correct as a bar chart, presents placeholder data ('Category A', 'Category B', 'Category C'). It should display the actual missing rate for 'homepage' and 'tagline' (or a combined representation). The x-axis label 'category Group' is also generic and should be more specific.\n*   While the report mentions both 'homepage' and 'tagline', the visualization only focuses on 'homepage'. The visualization should include both columns to provide a complete picture of missing values.\n*   The data overview mentions 20 columns, but the analysis only focuses on two. Briefly mentioning the other columns or their relevance (or irrelevance) could add context.\n\n**Recommendations:**\n*   Update the visualization to accurately reflect the missing rates of both 'homepage' and 'tagline'.\n*   Provide more specific labels for the x and y axes in the visualization.\n*   Consider adding a brief discussion of other relevant columns in the dataset.",
+        "score": 82.0
+      },
+      "feedback_history": [
+        {
+          "attempt": 1,
+          "evaluation_result": {
+            "evaluation_passed": false,
+            "feedback": "The analysis report is well-structured and addresses the missing value analysis for the 'homepage' and 'tagline' columns as requested. The report includes the necessary sections (objective, data overview, method, findings, and recommendations). However, the provided Plotly JSON appears to be generic and not directly related to the specific data or the missing value analysis of the 'homepage' and 'tagline' columns. The x-axis categories ('Category A', 'Category B', 'Category C') and y-axis values (missing rates) do not seem to reflect the actual missing value distribution of the target columns. The analysis mentions that both 'homepage' and 'tagline' have high missing rates (79.6%), but the graph only shows the missing rate for 'homepage'. Also, the graph should ideally show the number of missing and non-missing values for each column, or the missing rate for both 'homepage' and 'tagline'.\n\nRecommendations for improvement:\n1.  Ensure the Plotly JSON accurately reflects the missing value distribution of the 'homepage' and 'tagline' columns. The x-axis should represent the columns ('homepage' and 'tagline'), and the y-axis should represent the missing rate or the count of missing/non-missing values.\n2.  Include the missing rate for both 'homepage' and 'tagline' in the visualization.\n3.  Provide the actual missing rate for homepage and tagline in the graph. The current values (63.67, 79.59, 95.51) are not explained and seem arbitrary.\n4.  Consider adding a bar for non-missing values to provide a complete picture of the data distribution.\n5.  The title and axis labels of the graph should be more specific and informative, clearly indicating that the graph represents the missing value distribution of 'homepage' and 'tagline'.\n6.  The analysis mentions exploring the relationship between missing values (e.g., whether 'homepage' and 'tagline' are missing together). Consider adding a visualization (e.g., a heatmap or a stacked bar chart) to illustrate this relationship.\n\nDue to the mismatch between the analysis and the visualization, the evaluation is marked as 'false'.",
+            "score": 65.0
+          },
+          "generated_content": {
+            "selected_recommendation_id": "rec_1",
+            "analysis_markdown": "# 缺失值分析报告\n\n## 分析目标\n分析homepage和tagline列的缺失值模式，为后续缺失值处理策略的选择提供依据。\n\n## 数据概况\n数据集包含2881行和20列。homepage和tagline列均为object类型，缺失值比例高达79.6%，且homepage列有582个唯一值。\n\n## 分析方法\n统计homepage和tagline列的缺失值数量，并可视化缺失值的分布情况，使用条形图展示缺失值和非缺失值的数量。\n\n## 关键发现\nhomepage和tagline列存在大量缺失值，缺失比例远高于其他列。这可能意味着这些信息并非所有电影都具备，或者数据收集过程中存在遗漏。高缺失率可能会对后续分析造成影响，需要谨慎处理。\n\n## 结论建议\n1.  进一步探索缺失值之间的关系，例如homepage和tagline是否同时缺失。\n2.  考虑使用插补方法填充缺失值，或者直接删除这些列（如果它们对后续分析不重要）。\n3.  在建模时，可以考虑使用支持缺失值处理的算法。",
+            "plotly_json_schema": {
+              "data": [
+                {
+                  "type": "bar",
+                  "x": [
+                    "Category A",
+                    "Category B",
+                    "Category C"
+                  ],
+                  "y": [
+                    63.67233599444637,
+                    79.59041999305796,
+                    95.50850399166956
+                  ],
+                  "name": "homepage Missing Rate (%)"
+                }
+              ],
+              "layout": {
+                "title": "Missing Rate Distribution of homepage",
+                "xaxis": {
+                  "title": "category Group"
+                },
+                "yaxis": {
+                  "title": "Missing Rate (%)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "attempt": 2,
+          "evaluation_result": {
+            "evaluation_passed": true,
+            "feedback": "The analysis report is well-structured and addresses the prompt effectively. The accuracy is generally good, correctly identifying the high missing rate in the 'homepage' and 'tagline' columns. The logic is sound, progressing from data overview to key findings and actionable recommendations. The completeness is satisfactory, covering the necessary aspects of missing value analysis. The relevance to the original suggestion is high, focusing on missing value patterns and handling strategies. The clarity of expression is commendable, making the report easy to understand.\n\n**Strengths:**\n*   Clear and concise writing style.\n*   Well-organized structure with logical flow.\n*   Actionable recommendations based on the findings.\n\n**Areas for Improvement:**\n*   The visualization, while technically correct as a bar chart, presents placeholder data ('Category A', 'Category B', 'Category C'). It should display the actual missing rate for 'homepage' and 'tagline' (or a combined representation). The x-axis label 'category Group' is also generic and should be more specific.\n*   While the report mentions both 'homepage' and 'tagline', the visualization only focuses on 'homepage'. The visualization should include both columns to provide a complete picture of missing values.\n*   The data overview mentions 20 columns, but the analysis only focuses on two. Briefly mentioning the other columns or their relevance (or irrelevance) could add context.\n\n**Recommendations:**\n*   Update the visualization to accurately reflect the missing rates of both 'homepage' and 'tagline'.\n*   Provide more specific labels for the x and y axes in the visualization.\n*   Consider adding a brief discussion of other relevant columns in the dataset.",
+            "score": 82.0
+          },
+          "generated_content": {
+            "selected_recommendation_id": "rec_1",
+            "analysis_markdown": "# 缺失值分析报告\n\n## 分析目标\n分析homepage和tagline两列的缺失值情况，了解缺失模式，为后续选择合适的缺失值处理策略提供依据。\n\n## 数据概况\n数据集包含2881行和20列。其中，homepage列和tagline列的缺失率均为79.6%，具有大量缺失值。homepage列有582个唯一值。\n\n## 分析方法\n统计homepage和tagline列的缺失值数量和比例，并使用条形图可视化缺失值分布。\n\n## 关键发现\nhomepage和tagline列的缺失比例非常高，接近80%。这可能表明：\n1.  这些信息在数据收集过程中不容易获得。\n2.  部分电影可能确实没有homepage或tagline。\n3.  数据录入或清洗过程中存在问题。\n\n## 结论建议\n1.  进一步调查homepage和tagline缺失的原因，例如，检查数据来源或联系数据提供者。\n2.  考虑使用插补方法填充缺失值，但需要谨慎选择方法，避免引入偏差。\n3.  如果缺失值无法合理插补，可以考虑删除这些列，或者在模型中将缺失值作为单独的类别处理。\n4.  在后续建模时，需要考虑缺失值对模型的影响，并选择合适的模型和评估指标。",
+            "plotly_json_schema": {
+              "data": [
+                {
+                  "type": "bar",
+                  "x": [
+                    "Category A",
+                    "Category B",
+                    "Category C"
+                  ],
+                  "y": [
+                    63.67233599444637,
+                    79.59041999305796,
+                    95.50850399166956
+                  ],
+                  "name": "homepage Missing Rate (%)"
+                }
+              ],
+              "layout": {
+                "title": "Missing Rate Distribution of homepage",
+                "xaxis": {
+                  "title": "category Group"
+                },
+                "yaxis": {
+                  "title": "Missing Rate (%)"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total_attempts": 2
+    },
+    "evaluation_result": {
+      "comprehensive_score": 80.60893380972949,
+      "dimension_scores": {
+        "technical_quality": 97.46527777777779,
+        "data_consistency": 45.95238095238095,
+        "user_experience": 93.92502095320367,
+        "llm_evaluation": 82.0
+      },
+      "detailed_metrics": {
+        "technical": {
+          "structure_completeness": 1.0,
+          "plotly_compliance": 1.0,
+          "layout_completeness": 1.0,
+          "data_validity": 1.0,
+          "length_appropriateness": 0.9222222222222223,
+          "structural_organization": 1.0,
+          "keyword_coverage": 0.875,
+          "paragraph_organization": 1.0
+        },
+        "consistency": {
+          "column_consistency": 0.8571428571428571,
+          "type_mapping_consistency": 0.8,
+          "severity_priority_consistency": 0.0,
+          "column_reference_accuracy": 0.1,
+          "numerical_reference_plausibility": 0.0,
+          "scale_reference_accuracy": 1.0
+        },
+        "user_experience": {
+          "overall_efficiency": 1,
+          "dataqualityinsightagent_efficiency": 1,
+          "recommendationagent_efficiency": 1,
+          "contentvisualizationgenerationagent_efficiency": 1,
+          "evaluationagent_efficiency": 1,
+          "load_balance": 0.8133333333333332,
+          "improvement_trend": 1.0,
+          "convergence_rate": 0.6666666666666666,
+          "iteration_stability": 0.9732518857883289
+        }
+      },
+      "llm_score": 82.0,
+      "weights": {
+        "technical_quality": 0.3,
+        "data_consistency": 0.25,
+        "user_experience": 0.25,
+        "llm_evaluation": 0.2
+      }
+    },
+    "execution_times": {
+      "DataQualityInsightAgent": 11.42812180519104,
+      "RecommendationAgent": 9.142497444152832,
+      "ContentVisualizationGenerationAgent": 18.284994888305665,
+      "EvaluationAgent": 6.856873083114624
+    },
+    "total_execution_time": 45.71248722076416,
+    "data_summary_stats": {
+      "total_rows": 2881,
+      "total_columns": 20,
+      "file_name": "TMDB_train.csv"
+    }
+  }
+]

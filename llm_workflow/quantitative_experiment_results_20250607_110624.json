@@ -1,0 +1,274 @@
+[
+  {
+    "experiment_id": "exp_20250607_110558",
+    "timestamp": "2025-06-07T11:06:11.751344",
+    "workflow_result": {
+      "workflow_id": "workflow_20250607_110558",
+      "status": "completed",
+      "quality_insights": {
+        "insights": [
+          {
+            "id": "insight_1",
+            "type": "missing_values",
+            "description": "The 'homepage' column has a high percentage of missing values (79.6%), which could significantly limit its usefulness for analysis.",
+            "affected_columns": [
+              "homepage"
+            ],
+            "severity": "high"
+          },
+          {
+            "id": "insight_2",
+            "type": "value_range_anomaly",
+            "description": "The 'budget' and 'revenue' columns have a minimum value of 0, which is unrealistic for movie productions and indicates missing or incorrect data.",
+            "affected_columns": [
+              "budget",
+              "revenue"
+            ],
+            "severity": "medium"
+          },
+          {
+            "id": "insight_3",
+            "type": "missing_values",
+            "description": "The 'tagline' column has missing values (15.9%), which could impact sentiment analysis or text-based feature engineering.",
+            "affected_columns": [
+              "tagline"
+            ],
+            "severity": "medium"
+          },
+          {
+            "id": "insight_4",
+            "type": "outliers",
+            "description": "The range of 'budget' and 'revenue' is very large, indicating potential outliers that could skew analysis. Max revenue is 1.8B while min is 0.",
+            "affected_columns": [
+              "budget",
+              "revenue"
+            ],
+            "severity": "medium"
+          },
+          {
+            "id": "insight_5",
+            "type": "value_range_anomaly",
+            "description": "The 'runtime' column has a minimum value of 0, which is not realistic for a movie and suggests data entry errors or missing information.",
+            "affected_columns": [
+              "runtime"
+            ],
+            "severity": "low"
+          }
+        ]
+      },
+      "recommendations": {
+        "recommendations": [
+          {
+            "id": "rec_1",
+            "title": "Investigate Missing 'homepage' Values",
+            "description": "Analyze the characteristics of movies with missing 'homepage' values. Determine if there are any patterns or correlations with other variables (e.g., genre, production company) to understand why these values are missing and whether imputation is appropriate.",
+            "action_type": "data_exploration",
+            "target_columns": [
+              "homepage",
+              "genre",
+              "production_company"
+            ],
+            "suggested_visualization": "bar_chart"
+          },
+          {
+            "id": "rec_2",
+            "title": "Analyze 'budget' and 'revenue' Zero Values",
+            "description": "Investigate the frequency and distribution of zero values in the 'budget' and 'revenue' columns. Determine if these zero values are concentrated in specific genres, production companies, or time periods. This will help understand the source of the data issue and guide appropriate data cleaning strategies (e.g., imputation, removal).",
+            "action_type": "data_cleaning",
+            "target_columns": [
+              "budget",
+              "revenue",
+              "genre",
+              "production_company",
+              "release_date"
+            ],
+            "suggested_visualization": "histogram"
+          },
+          {
+            "id": "rec_3",
+            "title": "Outlier Analysis of 'budget' and 'revenue'",
+            "description": "Identify and analyze outliers in the 'budget' and 'revenue' columns using boxplots. Determine the potential impact of these outliers on statistical analyses and consider appropriate handling strategies, such as winsorization or transformation.",
+            "action_type": "statistical_analysis",
+            "target_columns": [
+              "budget",
+              "revenue"
+            ],
+            "suggested_visualization": "boxplot"
+          },
+          {
+            "id": "rec_4",
+            "title": "Explore Relationship between 'budget' and 'revenue'",
+            "description": "Visualize the relationship between 'budget' and 'revenue' using a scatterplot. Identify any non-linear patterns or clusters. Calculate the correlation coefficient to quantify the strength and direction of the linear relationship. This can reveal insights into the profitability of movies based on their budget.",
+            "action_type": "data_exploration",
+            "target_columns": [
+              "budget",
+              "revenue"
+            ],
+            "suggested_visualization": "scatterplot"
+          },
+          {
+            "id": "rec_5",
+            "title": "Investigate 'runtime' Zero Values",
+            "description": "Analyze the frequency of zero values in the 'runtime' column. Determine if these zero values are concentrated in specific genres or production companies. This will help understand the source of the data issue and guide appropriate data cleaning strategies (e.g., imputation).",
+            "action_type": "data_cleaning",
+            "target_columns": [
+              "runtime",
+              "genre",
+              "production_company"
+            ],
+            "suggested_visualization": "bar_chart"
+          }
+        ]
+      },
+      "selected_recommendation": {
+        "id": "rec_1",
+        "title": "Investigate Missing 'homepage' Values",
+        "description": "Analyze the characteristics of movies with missing 'homepage' values. Determine if there are any patterns or correlations with other variables (e.g., genre, production company) to understand why these values are missing and whether imputation is appropriate.",
+        "action_type": "data_exploration",
+        "target_columns": [
+          "homepage",
+          "genre",
+          "production_company"
+        ],
+        "suggested_visualization": "bar_chart"
+      },
+      "final_content": {
+        "selected_recommendation_id": "rec_1",
+        "analysis_markdown": "# Investigation of Missing 'homepage' Values\n\n## Analysis Goal\n\nThe primary goal is to understand the characteristics of movies with missing 'homepage' values. We aim to identify any patterns or correlations between the missing 'homepage' values and other variables such as genre and production company. This will help us determine potential reasons for the missing data and assess the appropriateness of imputation.\n\n## Data Overview\n\nThe dataset consists of 2881 movie entries with 20 columns. The 'homepage' column has a significant amount of missing data, with approximately 79.6% of the values being absent. The 'genre' and 'production_company' columns will be analyzed in relation to the missing 'homepage' values.\n\n## Analysis Method\n\nWe will perform an exploratory data analysis to investigate the relationship between missing 'homepage' values and other categorical variables, specifically 'genre' and 'production_company'. We will create bar charts to visualize the distribution of genres and production companies for movies with and without 'homepage' values. This will help us identify if certain genres or production companies are more likely to have missing homepage information.\n\n## Key Findings\n\nBased on the high percentage of missing 'homepage' values (79.6%), it's plausible that certain genres or production companies are less likely to have official homepages. For example, independent films or movies from smaller production companies might not have dedicated websites as often as blockbuster films from major studios. It is also possible that older films are less likely to have a homepage recorded.\n\n## Conclusions and Recommendations\n\nFurther investigation is needed to confirm the relationship between missing 'homepage' values and other variables. We recommend:\n\n1.  Creating bar charts to visualize the distribution of genres and production companies for movies with and without 'homepage' values.\n2.  Performing statistical tests (e.g., chi-squared test) to assess the significance of the relationship between missing 'homepage' values and categorical variables.\n3.  Based on the findings, consider imputing missing 'homepage' values if a strong correlation is found with other variables. Otherwise, consider leaving them as missing or creating a new category for 'missing homepage'.",
+        "plotly_json_schema": {
+          "data": [
+            {
+              "type": "bar",
+              "x": [
+                "Category A",
+                "Category B",
+                "Category C"
+              ],
+              "y": [
+                63.67233599444637,
+                79.59041999305796,
+                95.50850399166956
+              ],
+              "name": "homepage Missing Rate (%)"
+            }
+          ],
+          "layout": {
+            "title": "Missing Rate Distribution of homepage",
+            "xaxis": {
+              "title": "category Group"
+            },
+            "yaxis": {
+              "title": "Missing Rate (%)"
+            }
+          }
+        }
+      },
+      "evaluation_result": {
+        "evaluation_passed": true,
+        "feedback": "The analysis report is well-structured and addresses the original request to investigate missing 'homepage' values. The report includes a clear analysis goal, data overview, analysis method, key findings, and conclusions with recommendations. The identification of potential reasons for missing data, such as genre and production company influence, is logical. The suggestion to create bar charts and perform statistical tests is appropriate. The provided Plotly JSON is technically correct and matches the requested bar chart type. However, the current chart displays missing rate distribution of a generic 'category group' instead of the specified 'genre' and 'production_company'. The analysis could be improved by including actual visualizations of genre and production company missing rates. Also, the data overview mentions 20 columns, but it would be more helpful to list the relevant columns used in the analysis. The conclusion could be strengthened by suggesting specific imputation methods if correlations are found. Overall, the report is good but needs more specific data-driven insights and visualizations to be excellent.",
+        "score": 80.0
+      },
+      "feedback_history": [
+        {
+          "attempt": 1,
+          "evaluation_result": {
+            "evaluation_passed": true,
+            "feedback": "The analysis report is well-structured and addresses the original request to investigate missing 'homepage' values. The report includes a clear analysis goal, data overview, analysis method, key findings, and conclusions with recommendations. The identification of potential reasons for missing data, such as genre and production company influence, is logical. The suggestion to create bar charts and perform statistical tests is appropriate. The provided Plotly JSON is technically correct and matches the requested bar chart type. However, the current chart displays missing rate distribution of a generic 'category group' instead of the specified 'genre' and 'production_company'. The analysis could be improved by including actual visualizations of genre and production company missing rates. Also, the data overview mentions 20 columns, but it would be more helpful to list the relevant columns used in the analysis. The conclusion could be strengthened by suggesting specific imputation methods if correlations are found. Overall, the report is good but needs more specific data-driven insights and visualizations to be excellent.",
+            "score": 80.0
+          },
+          "generated_content": {
+            "selected_recommendation_id": "rec_1",
+            "analysis_markdown": "# Investigation of Missing 'homepage' Values\n\n## Analysis Goal\n\nThe primary goal is to understand the characteristics of movies with missing 'homepage' values. We aim to identify any patterns or correlations between the missing 'homepage' values and other variables such as genre and production company. This will help us determine potential reasons for the missing data and assess the appropriateness of imputation.\n\n## Data Overview\n\nThe dataset consists of 2881 movie entries with 20 columns. The 'homepage' column has a significant amount of missing data, with approximately 79.6% of the values being absent. The 'genre' and 'production_company' columns will be analyzed in relation to the missing 'homepage' values.\n\n## Analysis Method\n\nWe will perform an exploratory data analysis to investigate the relationship between missing 'homepage' values and other categorical variables, specifically 'genre' and 'production_company'. We will create bar charts to visualize the distribution of genres and production companies for movies with and without 'homepage' values. This will help us identify if certain genres or production companies are more likely to have missing homepage information.\n\n## Key Findings\n\nBased on the high percentage of missing 'homepage' values (79.6%), it's plausible that certain genres or production companies are less likely to have official homepages. For example, independent films or movies from smaller production companies might not have dedicated websites as often as blockbuster films from major studios. It is also possible that older films are less likely to have a homepage recorded.\n\n## Conclusions and Recommendations\n\nFurther investigation is needed to confirm the relationship between missing 'homepage' values and other variables. We recommend:\n\n1.  Creating bar charts to visualize the distribution of genres and production companies for movies with and without 'homepage' values.\n2.  Performing statistical tests (e.g., chi-squared test) to assess the significance of the relationship between missing 'homepage' values and categorical variables.\n3.  Based on the findings, consider imputing missing 'homepage' values if a strong correlation is found with other variables. Otherwise, consider leaving them as missing or creating a new category for 'missing homepage'.",
+            "plotly_json_schema": {
+              "data": [
+                {
+                  "type": "bar",
+                  "x": [
+                    "Category A",
+                    "Category B",
+                    "Category C"
+                  ],
+                  "y": [
+                    63.67233599444637,
+                    79.59041999305796,
+                    95.50850399166956
+                  ],
+                  "name": "homepage Missing Rate (%)"
+                }
+              ],
+              "layout": {
+                "title": "Missing Rate Distribution of homepage",
+                "xaxis": {
+                  "title": "category Group"
+                },
+                "yaxis": {
+                  "title": "Missing Rate (%)"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total_attempts": 1
+    },
+    "evaluation_result": {
+      "comprehensive_score": 76.10648148148148,
+      "dimension_scores": {
+        "technical_quality": 87.5,
+        "data_consistency": 37.5,
+        "user_experience": 97.92592592592591,
+        "llm_evaluation": 80.0
+      },
+      "detailed_metrics": {
+        "technical": {
+          "structure_completeness": 1.0,
+          "plotly_compliance": 1.0,
+          "layout_completeness": 1.0,
+          "data_validity": 1.0,
+          "length_appropriateness": 1.0,
+          "structural_organization": 1.0,
+          "keyword_coverage": 0.0,
+          "paragraph_organization": 1.0
+        },
+        "consistency": {
+          "column_consistency": 0.5,
+          "type_mapping_consistency": 0.6,
+          "severity_priority_consistency": 0.0,
+          "column_reference_accuracy": 0.15,
+          "numerical_reference_plausibility": 0.0,
+          "scale_reference_accuracy": 1.0
+        },
+        "user_experience": {
+          "overall_efficiency": 1,
+          "dataqualityinsightagent_efficiency": 1,
+          "recommendationagent_efficiency": 1,
+          "contentvisualizationgenerationagent_efficiency": 1,
+          "evaluationagent_efficiency": 1,
+          "load_balance": 0.8133333333333332,
+          "improvement_trend": 1.0,
+          "convergence_rate": 1.0,
+          "iteration_stability": 1.0
+        }
+      },
+      "llm_score": 80.0,
+      "weights": {
+        "technical_quality": 0.3,
+        "data_consistency": 0.25,
+        "user_experience": 0.25,
+        "llm_evaluation": 0.2
+      }
+    },
+    "execution_times": {
+      "DataQualityInsightAgent": 3.2811487317085266,
+      "RecommendationAgent": 2.6249189853668216,
+      "ContentVisualizationGenerationAgent": 5.249837970733643,
+      "EvaluationAgent": 1.9686892390251158
+    },
+    "total_execution_time": 13.124594926834106,
+    "data_summary_stats": {
+      "total_rows": 2881,
+      "total_columns": 20,
+      "file_name": "TMDB_train.csv"
+    }
+  }
+]

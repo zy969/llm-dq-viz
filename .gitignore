@@ -1,0 +1,32 @@
+# macOS system files
+.DS_Store
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+env/
+
+# Data files
+data/
+*.db
+*.sqlite
+*.parquet
+*.csv
+*.tsv
+
+# Logs
+logs/
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE/project files
+.idea/
+.vscode/

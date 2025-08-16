@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Quality Analysis & Visualization System</title>
+    <!-- CSS Libraries -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <!-- Tabulator -->
+    <link href="https://unpkg.com/tabulator-tables@5.4.4/dist/css/tabulator.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/tabulator-tables@5.4.4/dist/js/tabulator.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Data Quality Analysis & Visualization
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" id="nav-data">
+                                <i class="fas fa-database me-1"></i>Data Overview
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-viz">
+                                <i class="fas fa-chart-bar me-1"></i>Visualizations
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-anomaly">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Anomaly Detection
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-fairness">
+                                <i class="fas fa-balance-scale me-1"></i>Fairness Analysis
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-search">
+                                <i class="fas fa-search me-1"></i>Custom Rule Search
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="nav-llm">
+                                <i class="fas fa-brain me-1"></i>AI Insights
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Data Overview Section -->
+            <div class="content-section active" id="section-data">
+                <div class="section-header">
+                    <h2 class="section-title">Data Overview</h2>
+                    <p class="section-subtitle">Upload and explore your dataset</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <!-- Upload Card -->
+                        <div class="card upload-card">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-cloud-upload-alt upload-icon mb-3"></i>
+                                <h4 class="mb-3">Upload Your Data</h4>
+                                <p class="text-muted mb-4">Select a CSV file to start analysis</p>
+                                <form id="upload-form" class="d-inline-block">
+                                    <input class="form-control file-input d-none" type="file" id="file-input" accept=".csv">
+                                    <button type="button" class="btn btn-outline-primary mb-3" id="file-select-btn">
+                                        <i class="fas fa-folder-open me-2"></i>Choose File
+                                    </button>
+                                    <div id="file-name-display" class="mb-3 text-muted" style="display: none;"></div>
+                                    <button type="submit" class="btn btn-primary" id="upload-btn" style="display: none;">
+                                        <i class="fas fa-upload me-2"></i>Upload File
+                                    </button>
+                                </form>
+                                <div id="upload-status" class="mt-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Data Summary Card -->
+                        <div class="card mt-4" id="data-summary-card" style="display: none;">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>Data Statistics Summary
+                                </h5>
+                                <button class="btn btn-outline-primary btn-sm" id="interpret-data-stats-btn">
+                                    <i class="fas fa-brain me-1"></i>AI Analysis
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="dashboard-counts-summary" class="mb-3"></div> 
+                                <div id="data-summary" class="mb-4"></div>
+                                <!-- LLM解读结果容器 -->
+                                <div id="data-stats-interpretation" class="mt-3" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <h6><i class="fas fa-lightbulb me-2"></i>AI Analysis</h6>
+                                        <div id="data-stats-interpretation-content"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Preview Card -->
+                        <div class="card mt-4" id="data-preview-card" style="display: none;">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-table me-2"></i>Data Sample Preview
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="data-table"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Data Visualization Section -->
+            <div class="content-section" id="section-viz">
+                <div class="section-header">
+                    <h2 class="section-title">Data Visualizations</h2>
+                    <p class="section-subtitle">Explore your data through interactive charts</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-area me-2"></i>Visualization Dashboard
+                                </h5>
+                                <button class="btn btn-primary btn-sm" id="generate-visualizations-btn">
+                                    <i class="fas fa-sync me-1"></i>Generate Visualizations
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <ul class="nav nav-tabs modern-tabs" id="vizTabs">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#tab-missing-values">
+                                            <i class="fas fa-question-circle me-1"></i>Missing Values
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-distributions">
+                                            <i class="fas fa-chart-column me-1"></i>Distributions
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-boxplots">
+                                            <i class="fas fa-box me-1"></i>Box Plots
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-correlations">
+                                            <i class="fas fa-project-diagram me-1"></i>Correlations
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-categorical">
+                                            <i class="fas fa-tags me-1"></i>Categories
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-duplicates">
+                                            <i class="fas fa-copy me-1"></i>Duplicates
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-timeseries">
+                                            <i class="fas fa-clock me-1"></i>Time Series
+                                        </a>
+                                    </li>
+                                </ul>
+                                
+                                <div class="tab-content mt-4">
+                                    <!-- Missing Values Tab -->
+                                    <div class="tab-pane fade show active" id="tab-missing-values">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="tab-title mb-0">Missing Values Analysis</h6>
+                                            <button class="btn btn-outline-primary btn-sm" id="interpret-missing-values-btn">
+                                                <i class="fas fa-brain me-1"></i>AI Analysis
+                                            </button>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-4">
+                                                <div class="viz-container" id="missing-values-count-chart"></div>
+                                            </div>
+                                            <div class="col-md-6 mb-4">
+                                                <div class="viz-container" id="missing-values-percentage-chart"></div>
+                                            </div>
+                                        </div>
+                                        <!-- LLM解读结果容器 -->
+                                        <div id="missing-values-interpretation" class="mb-3" style="display: none;">
+                                            <div class="alert alert-info">
+                                                <h6><i class="fas fa-lightbulb me-2"></i>AI Missing Values Analysis Insights</h6>
+                                                <div id="missing-values-interpretation-content"></div>
+                                            </div>
+                                        </div>
+                                        <h6 class="tab-title mt-4">Raw Missing Data Summary</h6>
+                                        <div id="missing-values-raw-data" class="mt-2"></div>
+                                    </div>
+                                    
+                                    <!-- Distributions Tab -->
+                                    <div class="tab-pane fade" id="tab-distributions">
+                                        <h6 class="tab-title">Numeric Distributions with Box Plots</h6>
+                                        <div class="viz-grid-container" id="distributions-container"></div>
+                                    </div>
+                                    
+                                    <!-- Box Plots Tab -->
+                                    <div class="tab-pane fade" id="tab-boxplots">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="tab-title mb-0">Box Plots for Numeric Columns</h6>
+                                            <button class="btn btn-outline-primary btn-sm" id="interpret-box-plots-btn">
+                                                <i class="fas fa-brain me-1"></i>AI Analysis
+                                            </button>
+                                        </div>
+                                        <!-- LLM解读结果容器 -->
+                                        <div id="box-plots-interpretation" class="mb-3" style="display: none;">
+                                            <div class="alert alert-info">
+                                                <h6><i class="fas fa-lightbulb me-2"></i>AI Box Plots Analysis Insights</h6>
+                                                <div id="box-plots-interpretation-content"></div>
+                                            </div>
+                                        </div>
+                                        <div class="viz-grid-container" id="boxplots-container"></div>
+                                    </div>
+                                    
+                                    <!-- Correlations Tab -->
+                                    <div class="tab-pane fade" id="tab-correlations">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="tab-title mb-0">Correlation Heatmap</h6>
+                                            <button class="btn btn-outline-primary btn-sm" id="interpret-correlation-heatmap-btn">
+                                                <i class="fas fa-brain me-1"></i>AI Analysis
+                                            </button>
+                                        </div>
+                                        <!-- LLM解读结果容器 -->
+                                        <div id="correlation-heatmap-interpretation" class="mb-3" style="display: none;">
+                                            <div class="alert alert-info">
+                                                <h6><i class="fas fa-lightbulb me-2"></i>AI Analysis</h6>
+                                                <div id="correlation-heatmap-interpretation-content"></div>
+                                            </div>
+                                        </div>
+                                        <div class="viz-container" id="correlation-heatmap-chart"></div>
+                                        <h6 class="tab-title mt-4">Correlation Matrix</h6>
+                                        <div id="correlation-matrix-raw" class="table-responsive mt-2"></div>
+                                    </div>
+                                    
+                                    <!-- Categorical Tab -->
+                                    <div class="tab-pane fade" id="tab-categorical">
+                                        <h6 class="tab-title">Categorical Features Distribution</h6>
+                                        <div class="viz-grid-container" id="categorical-charts-container"></div>
+                                    </div>
+                                    
+                                    <!-- Duplicates Tab -->
+                                    <div class="tab-pane fade" id="tab-duplicates">
+                                        <div class="control-panel mb-4">
+                                            <div class="row">
+                                                <div class="col-md-8">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="duplicate-field-select">
+                                                            <i class="fas fa-filter me-1"></i>Select Field
+                                                        </label>
+                                                        <select class="form-select" id="duplicate-field-select">
+                                                            <option value="" selected>Analyze full row duplicates</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <button class="btn btn-primary w-100" id="analyze-duplicates-btn">
+                                                        <i class="fas fa-search me-1"></i>Analyze
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="duplicate-analysis-results"></div>
+                                    </div>
+                                    
+                                    <!-- Time Series Tab -->
+                                    <div class="tab-pane fade" id="tab-timeseries">
+                                        <div class="control-panel mb-4">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="timeseries-date-field">
+                                                            <i class="fas fa-calendar me-1"></i>Date Field
+                                                        </label>
+                                                        <select class="form-select" id="timeseries-date-field">
+                                                            <option value="" selected>Select date field...</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="timeseries-value-field">
+                                                            <i class="fas fa-hashtag me-1"></i>Value
+                                                        </label>
+                                                        <select class="form-select" id="timeseries-value-field">
+                                                            <option value="" selected>All numeric fields</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="timeseries-interval">
+                                                            <i class="fas fa-stopwatch me-1"></i>Interval
+                                                        </label>
+                                                        <select class="form-select" id="timeseries-interval">
+                                                            <option value="day">Daily</option>
+                                                            <option value="week">Weekly</option>
+                                                            <option value="month" selected>Monthly</option>
+                                                            <option value="quarter">Quarterly</option>
+                                                            <option value="year">Yearly</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <button class="btn btn-primary w-100" id="analyze-timeseries-btn">
+                                                        <i class="fas fa-chart-line me-1"></i>Analyze
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="timeseries-analysis-results"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Anomaly Detection Section -->
+            <div class="content-section" id="section-anomaly">
+                <div class="section-header">
+                    <h2 class="section-title">Anomaly Detection</h2>
+                    <p class="section-subtitle">Identify outliers and data drift patterns</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-search-location me-2"></i>Anomaly Analysis Tools
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="nav nav-tabs modern-tabs" id="anomalyTabs">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" data-bs-toggle="tab" href="#tab-anomaly-outliers">
+                                            <i class="fas fa-dot-circle me-1"></i>Outlier Detection
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#tab-anomaly-datadrift">
+                                            <i class="fas fa-water me-1"></i>Data Drift
+                                        </a>
+                                    </li>
+                                </ul>
+                                
+                                <div class="tab-content mt-4">
+                                    <!-- Outlier Detection Tab -->
+                                    <div class="tab-pane fade show active" id="tab-anomaly-outliers">
+                                        <div class="control-panel mb-4">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="outlier-field-select">Select Field</label>
+                                                        <select class="form-select" id="outlier-field-select">
+                                                            <option value="" selected>Choose numeric field...</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="outlier-methods-select">Methods</label>
+                                                        <select class="form-select" id="outlier-methods-select" multiple>
+                                                            <option value="z_score" selected>Z-Score</option>
+                                                            <option value="iqr" selected>IQR Method</option>
+                                                            <option value="percentile" selected>Percentile</option>
+                                                            <option value="modified_z" selected>Modified Z-Score</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <button class="btn btn-primary w-100" id="analyze-outliers-btn">
+                                                        <i class="fas fa-search me-1"></i>Analyze
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="outlier-summary-container" class="mb-3"></div>
+                                        <!-- AI Insights按钮和结果容器 -->
+                                        <div id="outlier-insights-container" class="mb-3" style="display: none;">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <h6 class="mb-0">Outlier Analysis Results</h6>
+                                                <button class="btn btn-outline-primary btn-sm" id="interpret-outlier-detection-btn">
+                                                    <i class="fas fa-brain me-1"></i>AI Analysis
+                                                </button>
+                                            </div>
+                                            <!-- LLM解读结果容器 -->
+                                            <div id="outlier-detection-interpretation" class="mb-3" style="display: none;">
+                                                <div class="alert alert-info">
+                                                    <h6><i class="fas fa-lightbulb me-2"></i>AI Outlier Detection Insights</h6>
+                                                    <div id="outlier-detection-interpretation-content"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="outlier-analysis-results"></div>
+                                    </div>
+                                    
+                                    <!-- Data Drift Tab -->
+                                    <div class="tab-pane fade" id="tab-anomaly-datadrift">
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Compare two datasets to identify missing values differences and distribution changes.
+                                        </div>
+                                        
+                                        <div class="control-panel mb-4">
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="dataset1-select">
+                                                            <i class="fas fa-database me-1"></i>Dataset 1
+                                                        </label>
+                                                        <select class="form-select" id="dataset1-select">
+                                                            <option value="" selected>Select first dataset...</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="dataset2-select">
+                                                            <i class="fas fa-database me-1"></i>Dataset 2
+                                                        </label>
+                                                        <select class="form-select" id="dataset2-select">
+                                                            <option value="" selected>Select second dataset...</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="input-group">
+                                                        <label class="input-group-text" for="compare-fields">
+                                                            <i class="fas fa-filter me-1"></i>Fields
+                                                        </label>
+                                                        <select class="form-select" id="compare-fields" multiple>
+                                                            <option value="">All common fields</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <button class="btn btn-primary w-100" id="compare-datasets-btn">
+                                                        <i class="fas fa-balance-scale me-1"></i>Compare
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="row mt-2">
+                                                <div class="col-md-12">
+                                                    <button class="btn btn-outline-secondary btn-sm" id="load-available-datasets-btn">
+                                                        <i class="fas fa-sync me-1"></i>Refresh Available Datasets
+                                                    </button>
+                                                    <small class="text-muted ms-2">Available datasets in data/ directory</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="dataset-comparison-results"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fairness Analysis Section -->
+            <div class="content-section" id="section-fairness">
+                <div class="section-header">
+                    <h2 class="section-title">Fairness Analysis</h2>
+                    <p class="section-subtitle">Evaluate data distribution across different groups</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-balance-scale-right me-2"></i>Fairness Evaluation
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Fairness analysis evaluates data distribution across different groups to identify potential biases.
+                                </div>
+                                
+                                <div class="control-panel mb-4">
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <div class="input-group">
+                                                <label class="input-group-text" for="fairness-field1-select">Group Field</label>
+                                                <select class="form-select" id="fairness-field1-select">
+                                                    <option value="" selected>Select categorical field...</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="input-group">
+                                                <label class="input-group-text" for="fairness-field2-select">Analysis Field</label>
+                                                <select class="form-select" id="fairness-field2-select">
+                                                    <option value="" selected>Select numeric field...</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-primary w-100" id="analyze-fairness-btn">
+                                                <i class="fas fa-chart-bar me-1"></i>Analyze
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="fairness-analysis-results"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Custom Rule Search Section -->
+            <div class="content-section" id="section-search">
+                <div class="section-header">
+                    <h2 class="section-title">Custom Rule Search Engine</h2>
+                    <p class="section-subtitle">Set filtering rules for any field, support multiple operators</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-filter me-2"></i>Rule Configuration
+                                </h5>
+                                <div>
+                                    <button class="btn btn-primary btn-sm me-2" id="add-search-rule">
+                                        <i class="fas fa-plus me-1"></i>Add Rule
+                                    </button>
+                                    <button class="btn btn-success btn-sm" id="execute-search">
+                                        <i class="fas fa-search me-1"></i>Execute Search
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Support comparison operations (<, >, !=), range checks (between), pattern matching (contains, regex), length checks (length > N), date logic (before, after) etc.
+                                </div>
+                                
+                                <!-- 规则构建器 -->
+                                <div id="search-rules-container" class="mb-4">
+                                    <!-- 规则会动态添加到这里 -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 搜索结果 -->
+                        <div class="mt-4">
+                            <div id="search-results-container">
+                                <!-- 搜索结果会显示在这里 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 字段统计工具 -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>Field Statistics Tool
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <select class="form-select" id="field-stats-select">
+                                            <option value="">Select field to view statistics...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-outline-primary w-100" onclick="showFieldStatisticsFromSelect()">
+                                            <i class="fas fa-chart-bar me-1"></i>View Statistics
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Insights Section -->
+            <div class="content-section" id="section-llm">
+                <div class="section-header">
+                    <h2 class="section-title">AI-Powered Insights</h2>
+                    <p class="section-subtitle">Leverage multi-agent AI workflow for deep analysis</p>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-robot me-2"></i>Intelligent Analysis
+                                </h5>
+                                <button class="btn btn-primary btn-sm" id="run-llm-analysis">
+                                    <i class="fas fa-play me-1"></i>Start Analysis
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    Using multi-agent AI workflow to discover valuable insights and recommend visualizations.
+                                </div>
+                                
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <div class="card insight-card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-gem me-2"></i>Data Insights
+                                                </h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div id="llm-insights" class="insight-content"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card insight-card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-magic me-2"></i>Visualization Recommendations
+                                                </h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div id="llm-viz-recommendations" class="insight-content"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-4">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-chart-network me-2"></i>AI-Generated Visualizations
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="llm-viz-results"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html> 
